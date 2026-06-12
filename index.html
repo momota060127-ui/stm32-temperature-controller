@@ -3,57 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f4c5c">
-  <title>基于 STM32F103C8T6 的实用温度控制器设计</title>
+  <meta name="theme-color" content="#173f73">
+  <title>智温控制器 | STM32F103C8T6 实用温度控制器</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      color: #17242a;
-      background: #f2f5f4;
+      color: #17212b;
+      background: #f4f6f8;
       font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
-      line-height: 1.75;
+      line-height: 1.7;
     }
     header {
-      background: #0f4c5c;
-      color: white;
-      padding: 34px 22px 30px;
+      padding: 38px 22px 32px;
+      color: #fff;
+      background: #173f73;
     }
-    header div, main { width: min(760px, calc(100% - 32px)); margin: auto; }
-    h1 { margin: 0; font-size: clamp(26px, 7vw, 42px); line-height: 1.35; }
-    header p { margin: 12px 0 0; color: #d7ecec; }
-    main { padding: 26px 0 46px; }
+    header div, main { width: min(820px, calc(100% - 30px)); margin: auto; }
+    h1 { margin: 0; font-size: clamp(30px, 8vw, 48px); line-height: 1.25; }
+    header p { margin: 10px 0 0; color: #dce8f7; }
+    main { padding: 24px 0 44px; }
     section {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding: 20px;
-      background: white;
-      border-left: 5px solid #2f7d71;
-      box-shadow: 0 2px 10px rgba(23, 36, 42, .07);
+      background: #fff;
+      border: 1px solid #dfe5eb;
+      border-radius: 6px;
     }
-    h2 { margin: 0 0 10px; font-size: 20px; color: #0f4c5c; }
+    h2 { margin: 0 0 10px; font-size: 21px; color: #173f73; }
     p { margin: 6px 0; }
-    dl { display: grid; grid-template-columns: 92px 1fr; gap: 8px 14px; margin: 0; }
-    dt { font-weight: 700; color: #486068; }
+    dl { display: grid; grid-template-columns: 96px 1fr; gap: 7px 12px; margin: 0; }
+    dt { font-weight: 700; color: #425466; }
     dd { margin: 0; }
     ul { margin: 8px 0 0; padding-left: 22px; }
-    footer { text-align: center; color: #6c7b80; padding: 6px 20px 28px; font-size: 14px; }
+    .tag {
+      display: inline-block;
+      margin: 4px 5px 0 0;
+      padding: 3px 9px;
+      border: 1px solid #9eb6d1;
+      color: #173f73;
+      background: #eef4fb;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .note { color: #8a2d2d; }
+    footer { text-align: center; color: #66737f; padding: 4px 20px 28px; font-size: 14px; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>基于 STM32F103C8T6 的实用温度控制器设计</h1>
-      <p>单片机原理及应用课程综合设计</p>
+      <h1>智温控制器</h1>
+      <p>基于 STM32F103C8T6 的实用温度控制器设计</p>
     </div>
   </header>
 
   <main>
     <section>
-      <h2>项目成员</h2>
+      <h2>课程设计信息</h2>
       <dl>
-        <dt>班级</dt><dd>物联网工程一班</dd>
-        <dt>组员</dt><dd>徐勇（24111303045）</dd>
-        <dt></dt><dd>陈骁帅（24111303049）</dd>
+        <dt>课程</dt><dd>单片机原理及应用课程综合设计</dd>
+        <dt>班级</dt><dd>24级物联网专业一班</dd>
+        <dt>组员</dt><dd>徐勇（24111303045）、陈骁帅（24111303049）</dd>
         <dt>系部</dt><dd>计算机系</dd>
         <dt>学院</dt><dd>计信学院</dd>
         <dt>完成日期</dt><dd>2026-06-09</dd>
@@ -62,28 +73,46 @@
 
     <section>
       <h2>设计目标</h2>
-      <p>以 STM32F103C8T6 为核心，完成双点温湿度监测、手机蓝牙显示与控制、模拟温度输入、风扇自动与手动控制、声光报警、最大值和最小值查询以及 EEPROM 温度趋势存储。</p>
+      <p>完成双点温湿度、模拟温度与 STM32 片内温度采集，利用蓝牙连接自编“智温控制器”Android App，实现实时显示、专业趋势曲线、阈值设置、风扇控制、声光报警、掉电保存和智能环境分析。</p>
     </section>
 
     <section>
-      <h2>主要功能</h2>
+      <h2>核心硬件</h2>
+      <span class="tag">STM32F103C8T6</span>
+      <span class="tag">双 DHT11</span>
+      <span class="tag">HC-05 蓝牙</span>
+      <span class="tag">10k 电位器 ADC</span>
+      <span class="tag">AT24C256</span>
+      <span class="tag">直流风扇模块</span>
+      <span class="tag">LED + 有源蜂鸣器</span>
+    </section>
+
+    <section>
+      <h2>智温控制器 App</h2>
       <ul>
-        <li>两个 DHT11 采集双点温湿度。</li>
-        <li>10k 电位器通过 12 位 ADC 模拟温度输入。</li>
-        <li>采集并显示 STM32 片内温度。</li>
-        <li>手机通过蓝牙命令完成阈值设置、单位切换和风扇控制。</li>
-        <li>LED 与有源蜂鸣器实现声光报警。</li>
-        <li>AT24C256 保存阈值和近期温度趋势记录。</li>
-        <li>支持 MAX、MIN、TREND、STATUS 等查询命令。</li>
+        <li>总览页实时显示双测点温湿度、模拟温度、片内温度、最大值与最小值。</li>
+        <li>趋势页支持 1 分钟、5 分钟和历史视图，点击数据点可读取时间与温度坐标。</li>
+        <li>控制页直接完成自动模式、风扇启停/反转、℃/℉切换和温度上限设置。</li>
+        <li>设置页管理蓝牙设备、通信记录与加密保存的 DeepSeek API Key。</li>
       </ul>
     </section>
 
     <section>
+      <h2>智能环境分析</h2>
+      <ul>
+        <li>异常诊断：识别传感器掉线、双测点温差异常、温升过快、风扇失效和片内温度异常。</li>
+        <li>温度预测：根据近期变化趋势预测未来 1～3 分钟温度。</li>
+        <li>热舒适分析：结合温湿度、个人怕冷/正常/怕热偏好，给出舒适度评分与建议温度区间。</li>
+        <li>DeepSeek 报告：按需生成结构化环境分析和调节建议。</li>
+      </ul>
+      <p class="note">智能分析结果仅用于环境调节参考，不属于医疗建议。</p>
+    </section>
+
+    <section>
       <h2>开发平台</h2>
-      <p>主控：STM32F103C8T6</p>
-      <p>开发环境：Keil5</p>
-      <p>固件库：STM32F10x 标准外设库</p>
-      <p>显示与控制：Android 手机蓝牙串口助手</p>
+      <p>下位机：Keil5 + STM32F10x 标准外设库</p>
+      <p>移动端：Android“智温控制器”智能分析 App</p>
+      <p>通信方式：USART2 + 蓝牙串口双向通信</p>
     </section>
   </main>
 
